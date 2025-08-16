@@ -1,0 +1,444 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Competitive Programming Quiz</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f5;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .quiz-container {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 500px;
+            padding: 20px;
+            text-align: center;
+        }
+        .question {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .description {
+            font-size: 1em;
+            margin-bottom: 20px;
+            text-align: left;
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            resize: vertical;
+        }
+        button {
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1em;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .timer {
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            color: #e91e63;
+        }
+        .result {
+            font-size: 1.1em;
+            margin: 15px 0;
+            display: none;
+        }
+        .tutorial {
+            font-size: 1em;
+            margin-top: 15px;
+        }
+        .tutorial a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        .tutorial a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="timer">Time Left: <span id="time">300</span>s</div>
+        <div class="question" id="question"></div>
+        <div class="description" id="description"></div>
+        <textarea id="answer-input" placeholder="Type your answer here"></textarea>
+        <button id="submit-btn">Submit Answer</button>
+        <div class="result" id="result"></div>
+        <div class="tutorial" id="tutorial"></div>
+        <button id="next-btn" style="display: none;">Next Question</button>
+        <button id="restart-btn" style="display: none;">Restart Quiz</button>
+    </div>
+    <script>
+        const quizData = [
+            // Arrays (5 questions)
+            {
+                question: "Sum of Array",
+                description: "Given an array of numbers, find their sum. Example: Input: [1, 2, 3, 4], Output: 10 (because 1 + 2 + 3 + 4 = 10).",
+                answer: "10",
+                tutorial: "Learn about arrays: <a href='https://www.geeksforgeeks.org/array-data-structure/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Farray-data-structure%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995967758515%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=ySkKZ5mtIsegmgd1GHA7fbth8Xvmf6g4%2FbyLMMwkR2k%3D&reserved=0> '>GeeksforGeeks - Arrays</a>",
+                topic: "Arrays"
+            },
+            {
+                question: "Maximum Element",
+                description: "Find the largest number in an array. Example: Input: [4, 2, 7, 1], Output: 7 (because 7 is the largest).",
+                answer: "7",
+                tutorial: "Learn about arrays: <a href='https://www.geeksforgeeks.org/c-program-find-largest-element-array/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fc-program-find-largest-element-array%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995967786745%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=3UnsoQ6t5TnrkVRWQ39QwTjvC%2FS0ud2dRL09UUf%2FVxM%3D&reserved=0> '>GeeksforGeeks - Max Element</a>",
+                topic: "Arrays"
+            },
+            {
+                question: "Array Rotation",
+                description: "Rotate an array by one position to the left. Example: Input: [1, 2, 3, 4], Output: [2, 3, 4, 1].",
+                answer: "[2,3,4,1]",
+                tutorial: "Learn about array rotation: <a href='https://www.geeksforgeeks.org/array-rotation/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Farray-rotation%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995967797284%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=hPbsRRiUsgMDXc3kpQ4Nmos5pLvfSDRwQ3A3ohEDT%2F4%3D&reserved=0> '>GeeksforGeeks - Array Rotation</a>",
+                topic: "Arrays"
+            },
+            {
+                question: "Frequency Count",
+                description: "Count how many times 2 appears in the array. Example: Input: [2, 3, 2, 1, 2], Output: 3.",
+                answer: "3",
+                tutorial: "Learn about frequency counting: <a href='https://www.geeksforgeeks.org/counting-frequencies-of-array-elements/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fcounting-frequencies-of-array-elements%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995967807832%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=cuxqpkETVwB66vVOPMv05QxkXAYx0I228c7qc%2BtU6ts%3D&reserved=0> '>GeeksforGeeks - Frequency</a>",
+                topic: "Arrays"
+            },
+            {
+                question: "Two Sum Indices",
+                description: "Find indices of two numbers that add up to 9. Example: Input: [2, 7, 11, 15], target = 9, Output: [0,1].",
+                answer: "[0,1]",
+                tutorial: "Learn about two sum: <a href='https://www.geeksforgeeks.org/given-an-array-a-and-a-number-x-check-for-pair-in-a-with-sum-as-x/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fgiven-an-array-a-and-a-number-x-check-for-pair-in-a-with-sum-as-x%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995967818039%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=GCCvFxVqEzSD4RNOlSPWJv4Xe4IxCkMBXwIwFx7NcPE%3D&reserved=0> '>GeeksforGeeks - Two Sum</a>",
+                topic: "Arrays"
+            },
+            // Strings (5 questions)
+            {
+                question: "Count Vowels",
+                description: "Count the number of vowels (a, e, i, o, u) in a string. Example: Input: 'hello', Output: 2 (because 'e' and 'o' are vowels).",
+                answer: "2",
+                tutorial: "Learn about strings: <a href='https://www.geeksforgeeks.org/string-data-structure/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fstring-data-structure%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995967828157%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=QxWTaXrXcWqwLSqR67rG79xdTthxyqBOCEKO30DJYNQ%3D&reserved=0> '>GeeksforGeeks - Strings</a>",
+                topic: "Strings"
+            },
+            {
+                question: "Reverse String",
+                description: "Reverse a string. Example: Input: 'hello', Output: 'olleh'.",
+                answer: "olleh",
+                tutorial: "Learn about string reversal: <a href='https://www.geeksforgeeks.org/reverse-a-string-in-c-cpp-different-methods/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Freverse-a-string-in-c-cpp-different-methods%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995967838126%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=vCzKIPcBcRQ6zJmoadTC%2B9bmcE8t%2BgM9auLutobR1dw%3D&reserved=0> '>GeeksforGeeks - Reverse String</a>",
+                topic: "Strings"
+            },
+            {
+                question: "Is Palindrome",
+                description: "Check if a string is a palindrome. Example: Input: 'racecar', Output: true.",
+                answer: "true",
+                tutorial: "Learn about palindromes: <a href='.https://www.geeksforgeeks.org/c-program-check-given-string-palindrome/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fc-program-check-given-string-palindrome%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995967848030%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=Advmx4QutiPlZKVePxF6Lb239JX2IFlqVhWOd%2Fe921A%3D&reserved=0> '>GeeksforGeeks - Palindrome</a>",
+                topic: "Strings"
+            },
+            {
+                question: "First Non-Repeating Character",
+                description: "Find the index of the first non-repeating character. Example: Input: 'leetcode', Output: 0 (because 'l' is the first non-repeating).",
+                answer: "0",
+                tutorial: "Learn about non-repeating characters: <a href='https://www.geeksforgeeks.org/given-a-string-find-its-first-non-repeating-character/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fgiven-a-string-find-its-first-non-repeating-character%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995967860630%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=NurbIqXqgzhk07CnmJLZCboGkUfghOMKCArXAsQczbE%3D&reserved=0> '>GeeksforGeeks - Non-Repeating</a>",
+                topic: "Strings"
+            },
+            {
+                question: "String Length",
+                description: "Find the length of a string. Example: Input: 'hello', Output: 5.",
+                answer: "5",
+                tutorial: "Learn about string length: <a href='https://www.geeksforgeeks.org/strlen-function-in-c/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fstrlen-function-in-c%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995967870992%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=FrV53szgHEQ5gVw%2Fo6ERDwamCV%2FUniSaotRo8EQOeB0%3D&reserved=0> '>GeeksforGeeks - String Length</a>",
+                topic: "Strings"
+            },
+            // Sorting (5 questions)
+            {
+                question: "Sort Array",
+                description: "Sort an array in ascending order. Example: Input: [4, 2, 1, 3], Output: [1, 2, 3, 4].",
+                answer: "[1,2,3,4]",
+                tutorial: "Learn about sorting: <a href='https://www.geeksforgeeks.org/sorting-algorithms/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fsorting-algorithms%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968033953%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=cVVMr6Q6iXB7%2FL68QjzKtDrI8zGVyr0jCXn3NQLgfXg%3D&reserved=0> '>GeeksforGeeks - Sorting</a>",
+                topic: "Sorting"
+            },
+            {
+                question: "Count Elements After Sorting",
+                description: "After sorting, count elements less than 3. Example: Input: [4, 2, 1, 3], Output: 2 (because 1, 2 are less than 3).",
+                answer: "2",
+                tutorial: "Learn about sorting applications: <a href='https://www.geeksforgeeks.org/counting-sort/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fcounting-sort%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968071244%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=PtNe57rA%2BANah%2Bjrrhvbg1EevdIYvLq1AISpC%2BL8J3I%3D&reserved=0> '>GeeksforGeeks - Counting Sort</a>",
+                topic: "Sorting"
+            },
+            {
+                question: "Sort by Frequency",
+                description: "Sort array by frequency of elements, highest to lowest. Example: Input: [2, 3, 2, 1], Output: [2, 2, 3, 1].",
+                answer: "[2,2,3,1]",
+                tutorial: "Learn about frequency sorting: <a href='https://www.geeksforgeeks.org/sort-elements-frequency/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fsort-elements-frequency%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968088294%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=BCrjim58zCLr52WAZfQ517ynVg6G22Xbxn9c035ha78%3D&reserved=0> '>GeeksforGeeks - Frequency Sort</a>",
+                topic: "Sorting"
+            },
+            {
+                question: "Merge Two Sorted Arrays",
+                description: "Merge two sorted arrays. Example: Input: [1, 3], [2, 4], Output: [1, 2, 3, 4].",
+                answer: "[1,2,3,4]",
+                tutorial: "Learn about merging: <a href='https://www.geeksforgeeks.org/merge-two-sorted-arrays/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fmerge-two-sorted-arrays%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968126805%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=HSSo4XyyaCNirFp%2F%2FOgb%2FTyTXkWVWHxcp0nFeIGp8j8%3D&reserved=0> '>GeeksforGeeks - Merge Arrays</a>",
+                topic: "Sorting"
+            },
+            {
+                question: "Kth Smallest Element",
+                description: "Find the 2nd smallest element in an array. Example: Input: [4, 2, 1, 3], Output: 2.",
+                answer: "2",
+                tutorial: "Learn about kth smallest: <a href='https://www.geeksforgeeks.org/kth-smallestlargest-element-unsorted-array/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fkth-smallestlargest-element-unsorted-array%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968143806%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=MFAFXY0fEgMncKpOnQW152gFBs4%2BfAfCFS4UbhF%2B6U8%3D&reserved=0> '>GeeksforGeeks - Kth Smallest</a>",
+                topic: "Sorting"
+            },
+            // Searching (5 questions)
+            {
+                question: "Linear Search",
+                description: "Find the index of 5 in an array. Example: Input: [1, 2, 5, 3], Output: 2.",
+                answer: "2",
+                tutorial: "Learn about linear search: <a href='https://www.geeksforgeeks.org/linear-search/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Flinear-search%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968159894%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=7eqi%2FRpKTkpb7CJ41q94GjfAcgfy4ajw%2F74tJ2nudEc%3D&reserved=0> '>GeeksforGeeks - Linear Search</a>",
+                topic: "Searching"
+            },
+            {
+                question: "Binary Search",
+                description: "Find the index of 5 in a sorted array. Example: Input: [1, 3, 5, 7], Output: 2.",
+                answer: "2",
+                tutorial: "Learn about binary search: <a href='https://www.geeksforgeeks.org/binary-search/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fbinary-search%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968175939%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=%2FubImGkELEz%2FoEVNZ5TAB8hAxkRQNjgUJUTYeg49YwM%3D&reserved=0> '>GeeksforGeeks - Binary Search</a>",
+                topic: "Searching"
+            },
+            {
+                question: "First Occurrence",
+                description: "Find the first occurrence of 3 in a sorted array. Example: Input: [1, 3, 3, 4], Output: 1.",
+                answer: "1",
+                tutorial: "Learn about binary search: <a href='https://www.geeksforgeeks.org/find-first-and-last-positions-of-element-in-sorted-array/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Ffind-first-and-last-positions-of-element-in-sorted-array%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968189163%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=wYFzLDTVmHx%2BMAYTIZH734TFVLIlaGkF9SMKAa9bGWk%3D&reserved=0> '>GeeksforGeeks - First Occurrence</a>",
+                topic: "Searching"
+            },
+            {
+                question: "Search in Rotated Array",
+                description: "Find the index of 3 in a rotated sorted array. Example: Input: [4, 5, 1, 2, 3], Output: 4.",
+                answer: "4",
+                tutorial: "Learn about rotated arrays: <a href='https://www.geeksforgeeks.org/search-an-element-in-a-sorted-and-pivoted-array/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fsearch-an-element-in-a-sorted-and-pivoted-array%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968204378%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=g%2FxTziwPwz9q%2B5VmHF6pw%2B86cw9BOE86c0z%2BxW%2FCY%2FA%3D&reserved=0> '>GeeksforGeeks - Rotated Array</a>",
+                topic: "Searching"
+            },
+            {
+                question: "Count Element Occurrences",
+                description: "Count occurrences of 2 in a sorted array. Example: Input: [1, 2, 2, 2, 3], Output: 3.",
+                answer: "3",
+                tutorial: "Learn about counting: <a href='https://www.geeksforgeeks.org/count-number-of-occurrences-or-frequency-in-a-sorted-array/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fcount-number-of-occurrences-or-frequency-in-a-sorted-array%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968223701%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=fXss%2F07AXK4nY9tuWH57hRX82v5jLf7zC37BWi%2Fvr8M%3D&reserved=0> '>GeeksforGeeks - Count Occurrences</a>",
+                topic: "Searching"
+            },
+            // Dynamic Programming (5 questions)
+            {
+                question: "Fibonacci Number",
+                description: "Find the 5th Fibonacci number. Example: Input: n=5, Output: 5 (sequence: 0, 1, 1, 2, 3, 5).",
+                answer: "5",
+                tutorial: "Learn about Fibonacci: <a href='https://www.geeksforgeeks.org/program-for-nth-fibonacci-number/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fprogram-for-nth-fibonacci-number%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968242253%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=i9hT3V4anIwuUflLjivtI6DmV%2Ft3n%2BbKBCFyuEF6zUU%3D&reserved=0> '>GeeksforGeeks - Fibonacci</a>",
+                topic: "Dynamic Programming"
+            },
+            {
+                question: "Climbing Stairs",
+                description: "Count ways to climb 3 stairs (1 or 2 steps). Example: Output: 3 (paths: [1,1,1], [1,2], [2,1]).",
+                answer: "3",
+                tutorial: "Learn about climbing stairs: <a href='https://www.geeksforgeeks.org/count-ways-reach-nth-stair/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fcount-ways-reach-nth-stair%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968258942%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=kAIxn2JKUFU1U3tT%2FhcNhVk%2BYJwmALik1XM%2BptdLkYE%3D&reserved=0> '>GeeksforGeeks - Climbing Stairs</a>",
+                topic: "Dynamic Programming"
+            },
+            {
+                question: "Minimum Coin Change",
+                description: "Find minimum coins to make 11 with coins [1, 5, 10]. Example: Output: 2 (use 10+1).",
+                answer: "2",
+                tutorial: "Learn about coin change: <a href='https://www.geeksforgeeks.org/coin-change-dp-7/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fcoin-change-dp-7%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968274597%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=eFAwCX0uVsLjhA%2Fa00A4mKKUlGQvqXQPTrcJo5QTqOM%3D&reserved=0> '>GeeksforGeeks - Coin Change</a>",
+                topic: "Dynamic Programming"
+            },
+            {
+                question: "Longest Increasing Subsequence",
+                description: "Find length of longest increasing subsequence. Example: Input: [10, 9, 2, 5, 3, 7], Output: 3 ([2, 3, 7]).",
+                answer: "3",
+                tutorial: "Learn about LIS: <a href='https://www.geeksforgeeks.org/longest-increasing-subsequence-dp-3/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Flongest-increasing-subsequence-dp-3%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968288859%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=u%2FjMioQoV9yW%2BT71WnrgC18gvdEEgT%2FdV9USMtUDEI4%3D&reserved=0> '>GeeksforGeeks - LIS</a>",
+                topic: "Dynamic Programming"
+            },
+            {
+                question: "Knapsack Value",
+                description: "Max value for knapsack with capacity 5, weights [2, 3], values [4, 5]. Example: Output: 5 (take item with value 5).",
+                answer: "5",
+                tutorial: "Learn about knapsack: <a href='https://www.geeksforgeeks.org/0-1-knapsack-problem-dp-10/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2F0-1-knapsack-problem-dp-10%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968302959%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=lNsfigZ8C%2F2uMy4j58c7RJfuU1TZapwEpbLmWY7Q%2BNg%3D&reserved=0> '>GeeksforGeeks - Knapsack</a>",
+                topic: "Dynamic Programming"
+            },
+            // Graph Theory (5 questions)
+            {
+                question: "BFS Traversal",
+                description: "Find BFS traversal starting from node 0. Example: Graph: {0:[1,2], 1:[0,3], 2:[0,3], 3:[1,2]}, Output: [0,1,2,3].",
+                answer: "[0,1,2,3]",
+                tutorial: "Learn about BFS: <a href='https://www.geeksforgeeks.org/breadth-first-search-or-bfs-for-a-graph/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fbreadth-first-search-or-bfs-for-a-graph%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968316417%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=jJu8KcbiFprb8gQOL51lEnQ3guUQAncYO89UnnB7A1E%3D&reserved=0> '>GeeksforGeeks - BFS</a>",
+                topic: "Graph Theory"
+            },
+            {
+                question: "DFS Traversal",
+                description: "Find DFS traversal starting from node 0. Example: Graph: {0:[1,2], 1:[0,3], 2:[0,3], 3:[1,2]}, Output: [0,1,3,2].",
+                answer: "[0,1,3,2]",
+                tutorial: "Learn about DFS: <a href='https://www.geeksforgeeks.org/depth-first-search-or-dfs-for-a-graph/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fdepth-first-search-or-dfs-for-a-graph%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968327946%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=%2FTCr7BVnoPxBPBJ1MHQYX5Gz1bnw2jEqPpjYeS5QJN0%3D&reserved=0> '>GeeksforGeeks - DFS</a>",
+                topic: "Graph Theory"
+            },
+            {
+                question: "Connected Components",
+                description: "Count connected components in a graph. Example: Graph: {0:[1], 1:[0], 2:[3], 3:[2]}, Output: 2.",
+                answer: "2",
+                tutorial: "Learn about connected components: <a href='https://www.geeksforgeeks.org/connected-components-in-an-undirected-graph/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fconnected-components-in-an-undirected-graph%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968339257%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=cfn1Q9hFNKpQJbpOBtTuV8rcvn7q%2BnQGcOJKB4iV8%2FY%3D&reserved=0> '>GeeksforGeeks - Connected Components</a>",
+                topic: "Graph Theory"
+            },
+            {
+                question: "Shortest Path BFS",
+                description: "Find shortest path length from node 0 to 3. Example: Graph: {0:[1,2], 1:[0,3], 2:[0,3], 3:[1,2]}, Output: 2.",
+                answer: "2",
+                tutorial: "Learn about shortest paths: <a href='https://www.geeksforgeeks.org/shortest-path-unweighted-graph/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fshortest-path-unweighted-graph%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968351235%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=OcqK%2BCRt%2BrJbc%2Biym7A%2BUuJVsIDGgedI8zM%2ByzjbG2s%3D&reserved=0> '>GeeksforGeeks - Shortest Path</a>",
+                topic: "Graph Theory"
+            },
+            {
+                question: "Cycle Detection",
+                description: "Check if an undirected graph has a cycle. Example: Graph: {0:[1,2], 1:[0,2], 2:[0,1]}, Output: true.",
+                answer: "true",
+                tutorial: "Learn about cycle detection: <a href='https://www.geeksforgeeks.org/detect-cycle-undirected-graph/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fdetect-cycle-undirected-graph%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968364609%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=moUxfVHp7CpZlvO%2FtJWNIaYt%2BNFrqlmREwhmYur3n8g%3D&reserved=0> '>GeeksforGeeks - Cycle Detection</a>",
+                topic: "Graph Theory"
+            },
+            // Number Theory (5 questions)
+            {
+                question: "GCD of Two Numbers",
+                description: "Find the GCD of 48 and 18. Example: Output: 6.",
+                answer: "6",
+                tutorial: "Learn about GCD: <a href='https://www.geeksforgeeks.org/c-program-find-gcd-hcf-two-numbers/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fc-program-find-gcd-hcf-two-numbers%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968380540%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=I84Kd39L2YpXx31YCkx8q7KscGWJxW4fQjWEVTULXM4%3D&reserved=0> '>GeeksforGeeks - GCD</a>",
+                topic: "Number Theory"
+            },
+            {
+                question: "Is Prime",
+                description: "Check if 17 is a prime number. Example: Output: true.",
+                answer: "true",
+                tutorial: "Learn about prime numbers: <a href='https://www.geeksforgeeks.org/prime-numbers/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fprime-numbers%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968397835%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=msZFtN9ghqO%2FElQpKirkXiJ3%2Fz36j14OCpWJbZuMJPM%3D&reserved=0> '>GeeksforGeeks - Prime Numbers</a>",
+                topic: "Number Theory"
+            },
+            {
+                question: "Factorial Modulo",
+                description: "Find 5! modulo 10. Example: Output: 0 (because 5! = 120, 120 % 10 = 0).",
+                answer: "0",
+                tutorial: "Learn about modular arithmetic: <a href='https://www.geeksforgeeks.org/modular-arithmetic/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fmodular-arithmetic%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968415018%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=iaVWbe81mtcSrFGNOfdIsljcN5%2FWFNjnJtyekTp98HI%3D&reserved=0> '>GeeksforGeeks - Modular Arithmetic</a>",
+                topic: "Number Theory"
+            },
+            {
+                question: "Sum of Divisors",
+                description: "Find the sum of divisors of 6. Example: Output: 12 (divisors: 1, 2, 3, 6; sum: 1+2+3+6=12).",
+                answer: "12",
+                tutorial: "Learn about divisors: <a href='https://www.geeksforgeeks.org/sum-of-all-divisors-from-1-to-n/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Fsum-of-all-divisors-from-1-to-n%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968432107%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=Mjtenx0gODNNldpaWYBVmfkIplUFNO%2FJD7W5JF%2BJ8nc%3D&reserved=0> '>GeeksforGeeks - Sum of Divisors</a>",
+                topic: "Number Theory"
+            },
+            {
+                question: "Euler Totient",
+                description: "Find Euler's totient for 6 (count numbers less than 6 coprime to 6). Example: Output: 2 (coprimes: 1, 5).",
+                answer: "2",
+                tutorial: "Learn about Euler totient: <a href='https://www.geeksforgeeks.org/eulers-totient-function/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.geeksforgeeks.org%2Feulers-totient-function%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968449386%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=y2NWhMt9cTji%2BdtKjHoX5wlJGVepXqP9j33Aq0OH2ok%3D&reserved=0> '>GeeksforGeeks - Euler Totient</a>",
+                topic: "Number Theory"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let timeLeft = 300; // 5 minutes per question
+        let timerInterval;
+
+        const questionEl = document.getElementById('question');
+        const descriptionEl = document.getElementById('description');
+        const answerInput = document.getElementById('answer-input');
+        const resultEl = document.getElementById('result');
+        const tutorialEl = document.getElementById('tutorial');
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const timerEl = document.getElementById('time');
+
+        function loadQuestion() {
+            if (currentQuestion >= quizData.length) {
+                endQuiz();
+                return;
+            }
+            clearInterval(timerInterval);
+            timeLeft = 300;
+            timerEl.textContent = timeLeft;
+            startTimer();
+            const currentQuiz = quizData[currentQuestion];
+            questionEl.textContent = currentQuiz.question;
+            descriptionEl.textContent = currentQuiz.description;
+            tutorialEl.innerHTML = currentQuiz.tutorial;
+            answerInput.value = '';
+            resultEl.style.display = 'none';
+            nextBtn.style.display = 'none';
+            submitBtn.style.display = 'block';
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    checkAnswer();
+                }
+            }, 1000);
+        }
+
+        function checkAnswer() {
+            const userAnswer = answerInput.value.trim().toLowerCase();
+            const correctAnswer = quizData[currentQuestion].answer.toLowerCase();
+            if (userAnswer === correctAnswer) {
+                score++;
+                resultEl.textContent = "Correct! Check the tutorial to learn more.";
+                resultEl.style.color = '#4caf50';
+            } else {
+                resultEl.textContent = `Wrong! Correct answer: ${quizData[currentQuestion].answer}. Read the tutorial to understand.`;
+                resultEl.style.color = '#e91e63';
+            }
+            resultEl.style.display = 'block';
+            submitBtn.style.display = 'none';
+            nextBtn.style.display = 'block';
+        }
+
+        function endQuiz() {
+            clearInterval(timerInterval);
+            questionEl.style.display = 'none';
+            descriptionEl.style.display = 'none';
+            answerInput.style.display = 'none';
+            submitBtn.style.display = 'none';
+            nextBtn.style.display = 'none';
+            resultEl.style.display = 'block';
+            resultEl.textContent = `Quiz done! Score: ${score}/${quizData.length}`;
+            restartBtn.style.display = 'block';
+            tutorialEl.innerHTML = "Keep learning with: <a href='https://codeforces.com/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fcodeforces.com%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968465282%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=potVXBSmLXJ2htoOXIuEfPc1pRSE977zkkonWCZ5ljw%3D&reserved=0> '>Codeforces</a>, <a href='https://leetcode.com/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fleetcode.com%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968481277%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=GkfGnNZLJhgiynfL0rwqqiBiCLzgJpdD4johy6bCTwE%3D&reserved=0> '>LeetCode</a>, <a href='https://www.hackerrank.com/ <https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.hackerrank.com%2F&data=05%7C02%7Cmariam.khayr%40my.saintpaul.edu%7C86487f20902e410b929508dddc58c1dc%7C5011c7c60ab446ab9ef4fae74a921a7f%7C0%7C0%7C638908995968496814%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=4j%2FXTnE5aTdqV9GYbk7RUN4BM5jl%2BZCqmB1TSGDf39Y%3D&reserved=0> '>HackerRank</a>";
+        }
+
+        submitBtn.addEventListener('click', checkAnswer);
+        nextBtn.addEventListener('click', () => {
+            currentQuestion++;
+            loadQuestion();
+        });
+        restartBtn.addEventListener('click', () => {
+            currentQuestion = 0;
+            score = 0;
+            questionEl.style.display = 'block';
+            descriptionEl.style.display = 'block';
+            answerInput.style.display = 'block';
+            restartBtn.style.display = 'none';
+            loadQuestion();
+        });
+
+        loadQuestion();
+    </script>
+</body>
+</html>
